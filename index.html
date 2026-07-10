@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Banner LED — Letrero luminoso</title>
+  <meta name="description" content="Convierte tu pantalla en un letrero LED con mensajes animados. Funciona sin conexión.">
+  <meta name="theme-color" content="#05080a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Banner LED">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <h1>Banner LED</h1>
+  </div>
+  <button id="btnInstall" class="btn btn-ghost" hidden>⬇ Instalar app</button>
+</header>
+
+<main id="editor">
+
+  <!-- Vista previa -->
+  <section class="card card-preview">
+    <canvas id="preview" aria-label="Vista previa del banner"></canvas>
+    <button id="btnPlay" class="btn btn-play">▶ &nbsp;PANTALLA COMPLETA</button>
+  </section>
+
+  <!-- Mensaje -->
+  <section class="card">
+    <h2>💬 Mensaje</h2>
+    <div class="input-row">
+      <textarea id="inpText" rows="2" maxlength="500" placeholder="Escribe tu mensaje…" aria-label="Texto del mensaje"></textarea>
+      <button id="btnVoice" class="btn btn-icon" title="Dictar por voz" aria-label="Dictar por voz">🎤</button>
+    </div>
+    <div class="chip-row" id="emojiRow" aria-label="Emojis rápidos">
+      <button class="chip emoji">❤️</button><button class="chip emoji">🎉</button><button class="chip emoji">🔥</button>
+      <button class="chip emoji">⭐</button><button class="chip emoji">😂</button><button class="chip emoji">👏</button>
+      <button class="chip emoji">⚽</button><button class="chip emoji">🎵</button><button class="chip emoji">👉</button>
+    </div>
+    <label class="switch-row"><span>Mayúsculas automáticas</span><input type="checkbox" id="chkUpper" checked></label>
+    <h3>Plantillas</h3>
+    <div class="chip-row" id="presetRow"></div>
+  </section>
+
+  <!-- Estilo -->
+  <section class="card">
+    <h2>🎨 Estilo</h2>
+
+    <label class="field-label">Modo de color</label>
+    <div class="seg" id="segColorMode" role="radiogroup" aria-label="Modo de color">
+      <button data-v="solid" class="on">Sólido</button>
+      <button data-v="gradient">Degradado</button>
+      <button data-v="rainbow">🌈 Arcoíris</button>
+    </div>
+
+    <div id="rowColor1">
+      <label class="field-label">Color del texto</label>
+      <div class="chip-row swatches" id="swText"></div>
+    </div>
+    <div id="rowColor2" hidden>
+      <label class="field-label">Segundo color (degradado)</label>
+      <div class="chip-row swatches" id="swText2"></div>
+    </div>
+
+    <label class="field-label">Color de fondo</label>
+    <div class="chip-row swatches" id="swBg"></div>
+
+    <div class="grid2">
+      <label class="field">
+        <span class="field-label">Fuente</span>
+        <select id="selFont">
+          <option value="sans">Moderna</option>
+          <option value="mono">Digital</option>
+          <option value="serif">Clásica</option>
+          <option value="narrow">Condensada</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Forma del LED</span>
+        <select id="selShape">
+          <option value="circle">● Círculo</option>
+          <option value="square">■ Cuadrado</option>
+          <option value="rounded">▢ Redondeado</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field-label">Tamaño del texto <output id="outSize"></output></label>
+    <input type="range" id="rngSize" min="1" max="10" step="1">
+
+    <label class="field-label">Separación de píxeles <output id="outGap"></output></label>
+    <input type="range" id="rngGap" min="0" max="50" step="1">
+
+    <label class="field-label">Brillo / Resplandor <output id="outGlow"></output></label>
+    <input type="range" id="rngGlow" min="0" max="100" step="1">
+
+    <label class="switch-row"><span>Mostrar LEDs apagados (rejilla)</span><input type="checkbox" id="chkGrid" checked></label>
+  </section>
+
+  <!-- Animación -->
+  <section class="card">
+    <h2>🎞️ Animación</h2>
+    <label class="field-label">Dirección</label>
+    <div class="seg" id="segDir" role="radiogroup" aria-label="Dirección de la animación">
+      <button data-v="left" class="on" title="Derecha a izquierda">←</button>
+      <button data-v="right" title="Izquierda a derecha">→</button>
+      <button data-v="up" title="Hacia arriba">↑</button>
+      <button data-v="down" title="Hacia abajo">↓</button>
+      <button data-v="static" title="Fijo">◉ Fijo</button>
+    </div>
+    <label class="field-label">Velocidad <output id="outSpeed"></output></label>
+    <input type="range" id="rngSpeed" min="1" max="100" step="1">
+    <div class="grid2">
+      <label class="switch-row"><span>Parpadeo</span><input type="checkbox" id="chkBlink"></label>
+      <label class="switch-row"><span>Estrobo ⚠️</span><input type="checkbox" id="chkStrobe"></label>
+      <label class="switch-row"><span>Espejo 🪞</span><input type="checkbox" id="chkMirror"></label>
+      <label class="switch-row"><span>Girar 180°</span><input type="checkbox" id="chkFlip"></label>
+    </div>
+    <p class="hint">⚠️ El estrobo produce destellos rápidos; evítalo si eres sensible a las luces intermitentes.</p>
+  </section>
+
+  <!-- Guardados -->
+  <section class="card">
+    <h2>💾 Mis mensajes</h2>
+    <button id="btnSave" class="btn btn-wide">＋ Guardar mensaje actual</button>
+    <ul id="savedList" class="saved-list"></ul>
+    <p class="hint" id="savedEmpty">Aún no tienes mensajes guardados.</p>
+  </section>
+
+  <!-- Compartir -->
+  <section class="card">
+    <h2>🔗 Compartir</h2>
+    <div class="grid2">
+      <button id="btnCopy" class="btn btn-wide">📋 Copiar enlace</button>
+      <button id="btnShare" class="btn btn-wide">📤 Compartir</button>
+    </div>
+    <button id="btnQr" class="btn btn-wide">🔳 Mostrar código QR</button>
+    <div id="qrBox" hidden>
+      <canvas id="qrCanvas" width="256" height="256" aria-label="Código QR del mensaje"></canvas>
+      <p class="hint">Escanea el código para abrir este banner en otro dispositivo.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Funciona sin conexión · Instálala desde el menú del navegador · Hecho con 💚</p>
+  </footer>
+</main>
+
+<!-- Modo pantalla (banner) -->
+<div id="display" hidden>
+  <canvas id="screen"></canvas>
+  <div id="overlay" class="overlay hide">
+    <button id="btnExit" class="btn btn-icon big" aria-label="Salir">✕</button>
+    <div class="overlay-center">
+      <button id="btnSlower" class="btn btn-icon big" aria-label="Más lento">🐢</button>
+      <button id="btnPause" class="btn btn-icon big" aria-label="Pausar">⏸</button>
+      <button id="btnFaster" class="btn btn-icon big" aria-label="Más rápido">🐇</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
